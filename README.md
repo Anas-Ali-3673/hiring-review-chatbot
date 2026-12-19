@@ -30,10 +30,11 @@ npm run lint
 
 Then in the browser:
 
-1. **Upload resumes.** Select many PDFs at once. Each file is read immediately, then the AI extracts facts from each readable resume (about 3 at a time).
-2. **Ranking.** Appears as resumes finish. Click a row to see the evidence for every rating and gate.
-3. **Ask.** Choose one candidate or the whole batch and type a question.
-4. **Export to Excel.** Three tabs: Ranking, Evidence and Scoring Rules.
+1. **Upload resumes.** Drop PDFs on the page or use *Upload resumes*. Each file is read immediately, then the AI extracts facts from each readable resume (about 3 at a time). A progress bar shows where the batch is.
+2. **Ranking tab.** Fills in as resumes finish. Search by name, or filter to candidates who meet both gates, need a gate reviewed, or are flagged. Click a candidate to open the evidence panel: total and score bar, both gates, and the quoted evidence for each criterion. Use the arrows to move to the next candidate.
+3. **Ask tab.** Choose one candidate or the whole batch and type a question. *Ask about this candidate* in the evidence panel sets the candidate for you. Batch answers are grouped into documented matches, uncertain, and not found.
+4. **Not assessed tab.** Files that could not be read or analysed, each with the reason.
+5. **Export to Excel.** Three tabs: Ranking, Evidence and Scoring Rules.
 
 Uploaded resumes and results are stored in `.data/` on your machine. That folder is git-ignored because resumes are personal data.
 
@@ -152,7 +153,7 @@ Not built: reviewer corrections with a change record, and a deployed link. The a
 
 ```
 app/                  page and API routes (upload, analyze, state, ask, export)
-components/           upload panel, ranking table, evidence view, ask panel
+components/           app shell, ranking/, candidate/ (evidence panel), ask/, ui/ (buttons, icons, tabs)
 lib/scoring/          the Scoring Rules in code: rules, tenure, score, gates, rank
 lib/extraction/       AI prompt, reply schema, and the checks on the reply
 lib/qa/               questions and answers, with claim checking
