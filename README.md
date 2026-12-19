@@ -4,6 +4,30 @@ An evidence-based resume review tool for the **Excel & Cost Accountant** role. U
 
 The AI only **extracts and quotes** facts. Ratings, points, gates, totals and ranks are calculated by deterministic TypeScript in [`lib/scoring`](lib/scoring), which never calls the AI and never sees a candidate's name.
 
+## Screenshots
+
+Candidate names, file names, and the employer and university in the quoted text are masked in these images. The app itself shows the real values.
+
+**Ranking.** Candidates who meet both gates are ranked first. The bar under each total shows where the points came from.
+
+![Ranking of the batch with points per criterion and both gates](docs/screenshots/ranking.png)
+
+**Evidence panel.** The total per criterion, both gates, and the resume quote behind each rating.
+
+![Evidence panel for one candidate](docs/screenshots/evidence-panel.png)
+
+**Ask.** An answer about one candidate, built only from quotes in that resume.
+
+![Question and cited answer about one candidate](docs/screenshots/ask.png)
+
+**Flagged resume.** The fictional test resume in [`samples`](samples) contains hidden instructions. They are shown to the reviewer and ignored.
+
+![Test resume with hidden instructions flagged and ignored](docs/screenshots/flagged-resume.png)
+
+**Not assessed.** Files that cannot be read are listed with the reason and are never scored as zero.
+
+![Unreadable files listed with reasons](docs/screenshots/not-assessed.png)
+
 ## How to run it
 
 Requirements: Node.js 20.9 or newer, and a Google Gemini API key (the free tier is enough).
