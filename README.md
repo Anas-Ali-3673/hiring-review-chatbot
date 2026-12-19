@@ -43,6 +43,8 @@ npm run dev                     # http://localhost:3000
 | `GEMINI_API_KEY` | yes | Key from https://aistudio.google.com/apikey. Used on the server only. |
 | `GEMINI_MODEL` | no | Model name. Defaults to `gemini-3.5-flash-lite`. |
 | `GEMINI_FALLBACK_MODEL` | no | Used when the first model is overloaded. Defaults to `gemini-3.1-flash-lite`. |
+| `BLOB_READ_WRITE_TOKEN` | hosted only | Set by Vercel when a Blob store is connected. When present, the batch is kept in that store instead of local files. |
+| `APP_PASSWORD` | hosted only | When set, the whole site asks for this password (any user name). |
 
 Other commands:
 
@@ -153,12 +155,19 @@ The resumes themselves are not in this repository.
 
 Required: upload and read (1), Q&A with citations and labels (2), scoring in code (3), ranking (4), safety (5).
 
-Optional: Excel export with three tabs, and duplicate detection.
+Optional: Excel export with three tabs, duplicate detection, and a deployed link.
 
-Not built: reviewer corrections with a change record, and a deployed link. The app stores uploads on local disk, which does not suit a serverless host as it stands.
+Not built: reviewer corrections with a change record.
+
+### Hosted copy
+
+A local run keeps the batch in files under `.data/`. Files on disk are not shared between requests on a serverless host, so on Vercel the batch is kept in a private Vercel Blob store ([`lib/resumes/backend`](lib/resumes/backend)). The whole batch is one stored document, written only if it has not changed since it was read, so three analyses running at once cannot overwrite each other.
+
+To host your own copy: create a private Blob store in the Vercel project, set `GEMINI_API_KEY` and `APP_PASSWORD`, and deploy. Because the site holds candidate data, it should always be deployed with `APP_PASSWORD` set.
 
 ## Limits to know about
 
+- **The hosted copy is sized for a demo.** The batch is one document that is read and rewritten on every change, which is fine for a few hundred resumes and one or two reviewers at a time. The free storage plan also has a monthly operation limit. A real deployment needs a database.
 - **Scanned PDFs are not read.** They are listed as unreadable. OCR is the first thing I would add.
 - **The split between Yes and Maybe still starts with the AI's reading of each bullet.** The code checks catch the generous cases I found, but a reviewer should open the evidence for any candidate near the top.
 - **Text hidden in a PDF** (white on white, tiny font) is extracted like any other text. It cannot change scores, but it would appear as normal resume text.
@@ -171,7 +180,7 @@ Not built: reviewer corrections with a change record, and a deployed link. The a
 2. Reviewer corrections: change a rating or a date with a reason, recalculate, and keep an audit log of who changed what.
 3. An evaluation set: 20 to 30 resumes scored by hand, run on every prompt or rule change, with a pass mark.
 4. A second AI pass on borderline facts (Yes against Maybe) that must agree with the first, with disagreements sent to a person.
-5. A database and background jobs in place of local files, then a deployed link with login.
+5. A database and background jobs in place of one stored document, and per-user login in place of one shared password.
 
 ## Project layout
 
