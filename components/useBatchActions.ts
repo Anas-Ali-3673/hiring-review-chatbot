@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { ReviewState } from "./types";
 
 const FILES_PER_UPLOAD = 8;
+/** Hosts such as Vercel reject request bodies over 4.5 MB, so each upload request stays under this. */
+const BYTES_PER_UPLOAD = 3_500_000;
 const ANALYSES_AT_ONCE = 3;
 const REFRESH_EVERY = 5;
 
@@ -13,13 +15,33 @@ export interface BatchProgress {
   total: number;
 }
 
+function groupForUpload(files: File[]): File[][] {
+  const groups: File[][] = [];
+  let current: File[] = [];
+  let bytes = 0;
+  for (const file of files) {
+    const isFull = current.length === FILES_PER_UPLOAD || bytes + file.size > BYTES_PER_UPLOAD;
+    if (isFull && current.length > 0) {
+      groups.push(current);
+      current = [];
+      bytes = 0;
+    }
+    current.push(file);
+    bytes += file.size;
+  }
+  if (current.length > 0) groups.push(current);
+  return groups;
+}
+
 async function uploadInGroups(files: File[], onProgress: (sent: number) => void): Promise<void> {
-  for (let start = 0; start < files.length; start += FILES_PER_UPLOAD) {
+  let sent = 0;
+  for (const group of groupForUpload(files)) {
     const form = new FormData();
-    files.slice(start, start + FILES_PER_UPLOAD).forEach((file) => form.append("files", file));
+    group.forEach((file) => form.append("files", file));
     const response = await fetch("/api/resumes", { method: "POST", body: form });
     if (!response.ok) throw new Error("The upload failed. Please try again.");
-    onProgress(Math.min(files.length, start + FILES_PER_UPLOAD));
+    sent += group.length;
+    onProgress(sent);
   }
 }
 

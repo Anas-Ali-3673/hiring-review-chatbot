@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addResume, clearBatch, listRecords } from "@/lib/resumes/store";
+import { clearBatch, listRecords, readUpload, saveUploads, type ResumeRecord } from "@/lib/resumes/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,13 +11,16 @@ export async function POST(request: Request) {
   if (files.length === 0) return NextResponse.json({ error: "No files were uploaded." }, { status: 400 });
 
   const records = await listRecords();
-  const added = [];
+  const added: ResumeRecord[] = [];
   for (const file of files) {
-    const record = await addResume(file.name, new Uint8Array(await file.arrayBuffer()), records);
+    const record = await readUpload(file.name, new Uint8Array(await file.arrayBuffer()), records);
     records.push(record);
-    added.push({ id: record.id, fileName: record.fileName, readable: record.read.ok, duplicate: record.duplicateOfId !== null });
+    added.push(record);
   }
-  return NextResponse.json({ added });
+  await saveUploads(added);
+  return NextResponse.json({
+    added: added.map((record) => ({ id: record.id, fileName: record.fileName, readable: record.read.ok, duplicate: record.duplicateOfId !== null })),
+  });
 }
 
 export async function DELETE() {
